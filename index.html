@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTERWAR EUROPE · EXAM MASTER PRO</title>
+
+<style>
+:root{
+--bg:#0f172a;
+--card:#111827;
+--accent:#38bdf8;
+--gold:#facc15;
+--ok:#22c55e;
+--bad:#ef4444;
+--text:#f1f5f9;
+}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:linear-gradient(180deg,#020617,#0f172a);
+color:var(--text);
+}
+
+.wrap{
+width:min(1200px,95vw);
+margin:auto;
+padding:20px;
+}
+
+h1,h2{
+text-align:center;
+}
+
+h1{
+color:var(--gold);
+}
+
+.exam{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+.card{
+background:var(--card);
+padding:18px;
+border-radius:18px;
+margin:18px 0;
+border:1px solid #334155;
+}
+
+.question{
+font-size:18px;
+margin-bottom:12px;
+font-weight:bold;
+}
+
+button{
+padding:10px 14px;
+border:none;
+border-radius:10px;
+margin:6px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.option{
+background:#e2e8f0;
+color:#000;
+}
+
+.correct{
+background:var(--ok);
+color:white;
+}
+
+.wrong{
+background:var(--bad);
+color:white;
+}
+
+.feedback{
+margin-top:10px;
+font-size:16px;
+min-height:22px;
+}
+
+.menu{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+justify-content:center;
+margin-bottom:25px;
+}
+
+.menu button{
+background:var(--accent);
+color:black;
+}
+
+.score{
+position:sticky;
+top:0;
+background:#020617;
+padding:10px;
+text-align:center;
+font-size:20px;
+z-index:10;
+border-bottom:2px solid #334155;
+}
+
+.level{
+background:#1e293b;
+padding:10px;
+border-radius:12px;
+margin-bottom:20px;
+text-align:center;
+}
+
+.finalbox{
+background:#052e16;
+padding:20px;
+border-radius:18px;
+margin-top:30px;
+text-align:center;
+display:none;
+}
+
+.tip{
+color:#fde68a;
+margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="score">
+⭐ Score: <span id="score">0</span> /
+<span id="total">0</span>
+|
+🏆 Grade:
+<span id="grade">0</span>/10
+</div>
+
+<div class="wrap">
+
+<h1>INTERWAR EUROPE · EXAM MASTER</h1>
+
+<div class="level">
+Three progressive exams to go from PASS → GOOD MARK → PERFECT 10
+</div>
+
+<div class="menu">
+<button onclick="showExam(1)">EXAM 1 · PASS</button>
+<button onclick="showExam(2)">EXAM 2 · GOOD MARK</button>
+<button onclick="showExam(3)">EXAM 3 · PERFECT 10</button>
+</div>
+
+<div id="exam1" class="exam active"></div>
+<div id="exam2" class="exam"></div>
+<div id="exam3" class="exam"></div>
+
+<div id="finalbox" class="finalbox">
+<h2>🏆 HISTORIAN MASTER</h2>
+<p>You finished the training!</p>
+<p id="finalText"></p>
+</div>
+
+</div>
+
+<script>
+
+let score=0;
+let total=0;
+
+function updateScore(){
+document.getElementById("score").innerText=score;
+document.getElementById("total").innerText=total;
+
+let grade=((score/Math.max(total,1))*10).toFixed(1);
+document.getElementById("grade").innerText=grade;
+
+if(total>=90){
+document.getElementById("finalbox").style.display="block";
+
+if(grade>=9){
+document.getElementById("finalText").innerHTML=
+"🔥 PERFECT 10 LEVEL";
+}
+else if(grade>=7){
+document.getElementById("finalText").innerHTML=
+"💪 VERY GOOD LEVEL";
+}
+else{
+document.getElementById("finalText").innerHTML=
+"📚 KEEP TRAINING";
+}
+}
+}
+
+function answer(btn,correct,feedback){
+if(btn.dataset.done) return;
+
+btn.dataset.done=true;
+
+total++;
+
+let fb=btn.parentElement.querySelector(".feedback");
+
+if(correct){
+score++;
+btn.classList.add("correct");
+fb.innerHTML="✔ Correct! "+feedback;
+}
+else{
+btn.classList.add("wrong");
+fb.innerHTML="✘ Try again! "+feedback;
+}
+
+updateScore();
+}
+
+function showExam(n){
+document.querySelectorAll(".exam").forEach(e=>{
+e.classList.remove("active");
+});
+
+document.getElementById("exam"+n).classList.add("active");
+}
+
+function createQuestion(container,text,options,correct,feedback){
+
+let card=document.createElement("div");
+card.className="card";
+
+let q=document.createElement("div");
+q.className="question";
+q.innerHTML=text;
+
+card.appendChild(q);
+
+options.forEach((op,i)=>{
+
+let b=document.createElement("button");
+b.className="option";
+b.innerText=op;
+
+b.onclick=function(){
+answer(
+b,
+i===correct,
+feedback
+);
+};
+
+card.appendChild(b);
+
+});
+
+let fb=document.createElement("div");
+fb.className="feedback";
+
+card.appendChild(fb);
+
+document.getElementById(container).appendChild(card);
+
+}
+
+const exam1=[
+["WWI caused a deep economic...",["holiday","crisis","festival"],1,"The war destroyed European economies."],
+["USA experienced prosperity during...",["Roaring 20s","Middle Ages","Cold War"],0,"The Roaring 20s were prosperous."],
+["The Wall Street Crash happened in...",["1918","1929","1945"],1,"1929 is essential."],
+["Mussolini was leader of...",["Italy","France","UK"],0,"Mussolini ruled Italy."],
+["Hitler was leader of...",["Germany","Spain","Portugal"],0,"Hitler ruled Germany."],
+["Totalitarian regimes rejected...",["democracy","music","schools"],0,"They rejected democracy and pluralism."],
+["Propaganda glorified...",["the leader","workers","teachers"],0,"The leader was glorified."],
+["The Nazi Party was called...",["NSDAP","CIA","UNO"],0,"NSDAP was the Nazi Party."],
+["The March on Rome happened in...",["1922","1939","1914"],0,"Mussolini seized power in 1922."],
+["Hitler became Chancellor in...",["1933","1910","1945"],0,"Hindenburg appointed Hitler in 1933."]
+];
+
+const exam2=[
+["Hyperinflation means...",["prices rise quickly","more holidays","peace"],0,"Money lost value."],
+["Germany rejected...",["Treaty of Versailles","Jazz","Cinema"],0,"Many Germans hated Versailles."],
+["Black Thursday happened on...",["24 October 1929","1 January 1930","5 May 1919"],0,"Shares were massively sold."],
+["Fascism grew because people feared...",["communism","cinema","tourism"],0,"Fear helped Mussolini."],
+["The Blackshirts supported...",["Mussolini","Roosevelt","Churchill"],0,"Blackshirts used violence."],
+["Der Führer means...",["the leader","the king","the worker"],0,"Hitler was called Der Führer."],
+["Il Duce means...",["the leader","the minister","the president"],0,"Mussolini was Il Duce."],
+["The Weimar Republic was...",["democratic","communist","monarchy"],0,"It was democratic but weak."],
+["Mein Kampf was written in...",["prison","parliament","school"],0,"Hitler wrote it in prison."],
+["Economic crisis caused...",["unemployment","prosperity","luxury"],0,"Millions lost jobs."]
+];
+
+const exam3=[
+["Correct chain:",["WWI → crisis → dictatorships","WWI → peace → democracy","WWI → prosperity only"],0,"Crisis helped dictatorships rise."],
+["The leader controlled...",["politics and society","nothing","only cinema"],0,"Totalitarianism controlled everything."],
+["The opposition was eliminated by...",["violence","dialogue","free elections"],0,"Repression was common."],
+["The secret police in Germany was...",["Gestapo","Tcheka","OVRA"],0,"Gestapo belonged to Nazi Germany."],
+["The secret police in USSR was...",["Tcheka","Gestapo","CIA"],0,"Tcheka worked for USSR."],
+["The secret police in Italy was...",["OVRA","Gestapo","UNO"],0,"OVRA belonged to Fascist Italy."],
+["The Depression hit Germany...",["deeply","slightly","never"],0,"Germany suffered enormously."],
+["People wanted...",["a strong government","more jazz","more holidays"],0,"Crisis created desperation."],
+["Democracy was seen as...",["weak","perfect","powerful"],0,"Many believed democracy failed."],
+["Totalitarian regimes used...",["propaganda","pluralism","free elections"],0,"Propaganda was essential."]
+];
+
+function generate(exam,id){
+
+for(let i=0;i<exam.length;i++){
+
+createQuestion(
+id,
+(i+1)+". "+exam[i][0],
+exam[i][1],
+exam[i][2],
+exam[i][3]
+);
+
+}
+
+}
+
+generate(exam1,"exam1");
+generate(exam2,"exam2");
+generate(exam3,"exam3");
+
+</script>
+
+</body>
+</html>
